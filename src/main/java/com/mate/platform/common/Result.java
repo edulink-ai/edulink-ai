@@ -19,11 +19,13 @@ public class Result<T> {
     @Schema(description = "返回的具体数据")
     private T data;
 
-    // 成功时的静态方法
+    // ============================
+    // 成功返回
+    // ============================
     public static <T> Result<T> success(T data) {
         Result<T> result = new Result<>();
-        result.setCode(200);
-        result.setMessage("操作成功");
+        result.setCode(ResultCode.SUCCESS.getCode());
+        result.setMessage(ResultCode.SUCCESS.getMessage());
         result.setData(data);
         return result;
     }
@@ -32,11 +34,39 @@ public class Result<T> {
         return success(null);
     }
 
-    // 失败时的静态方法
+    public static <T> Result<T> success(String message, T data) {
+        Result<T> result = new Result<>();
+        result.setCode(ResultCode.SUCCESS.getCode());
+        result.setMessage(message);
+        result.setData(data);
+        return result;
+    }
+
+    // ============================
+    // 失败返回 (多维度支持)
+    // ============================
+
+    // 1. 默认失败 (500)
     public static <T> Result<T> error(String message) {
         Result<T> result = new Result<>();
-        result.setCode(500); // 500 代表业务异常
+        result.setCode(ResultCode.FAILED.getCode());
         result.setMessage(message);
+        return result;
+    }
+
+    // 2. 自定义业务状态码失败 (例如密码错误可以传特定 code)
+    public static <T> Result<T> error(Integer code, String message) {
+        Result<T> result = new Result<>();
+        result.setCode(code);
+        result.setMessage(message);
+        return result;
+    }
+
+    // 3. 传入枚举类直接生成错误
+    public static <T> Result<T> error(ResultCode errorCode) {
+        Result<T> result = new Result<>();
+        result.setCode(errorCode.getCode());
+        result.setMessage(errorCode.getMessage());
         return result;
     }
 }
